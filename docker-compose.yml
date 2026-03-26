@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+  proxy:
+    image: nginx:latest
+    container_name: nginx_proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./proxy/index.html:/usr/share/nginx/html/index.html:ro
+
+  auth:
+    image: traefik/whoami:latest
+
+  order:
+    image: traefik/whoami:latest
+
+  homer:
+    image: b4bz/homer:latest
+    volumes:
+      - ./homer/assets/:/www/assets:ro

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Simple Shop</title>
+		<meta name="description" content="A small demo e-commerce storefront (static)" />
+		<style>
+			:root{
+				--bg:#f6f8fa;
+				--card:#ffffff;
+				--muted:#6b7280;
+				--accent:#0ea5a4;
+				--accent-600:#089390;
+				--radius:12px;
+				--max-width:1100px;
+				--shadow: 0 6px 18px rgba(16,24,40,0.08);
+			}
+			*{box-sizing:border-box}
+			body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; color:#0f172a; background:var(--bg); -webkit-font-smoothing:antialiased}
+			a{color:inherit}
+			.container{max-width:var(--max-width); margin:32px auto; padding:0 20px}
+
+			header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+			.brand{display:flex;align-items:center;gap:12px}
+			.logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-600));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+			.brand h1{font-size:18px;margin:0}
+			.nav-actions{display:flex;align-items:center;gap:12px}
+			.search{padding:8px 12px;border-radius:999px;border:1px solid #e6eef0;background:white;min-width:220px}
+			button.icon-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:0;background:white;box-shadow:var(--shadow);cursor:pointer}
+
+			.hero{display:grid;grid-template-columns:1fr 420px;align-items:center;gap:24px;margin:28px 0}
+			.hero-card{background:linear-gradient(180deg,#ffffff, #fbfeff);padding:28px;border-radius:var(--radius);box-shadow:var(--shadow)}
+			.hero h2{margin:0 0 8px 0;font-size:28px}
+			.hero p{color:var(--muted);margin:0 0 16px}
+
+			.products{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+			.product{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.06);display:flex;flex-direction:column}
+			.thumb{height:160px;border-radius:8px;background:#eef2f3;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--muted);margin-bottom:12px}
+			.p-title{font-weight:600;margin:0 0 6px}
+			.p-desc{color:var(--muted);font-size:14px;margin:0 0 12px;flex:1}
+			.p-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+			.price{font-weight:700}
+
+			/* cart drawer */
+			.cart-toggle{position:relative}
+			.cart-badge{position:absolute;top:-6px;right:-6px;background:#ef4444;color:white;border-radius:999px;padding:3px 7px;font-size:12px}
+			.cart-drawer{position:fixed;right:18px;top:18px;width:360px;max-width:calc(100% - 32px);height:calc(100% - 36px);background:white;border-radius:12px;box-shadow:0 30px 60px rgba(2,6,23,0.2);transform:translateX(110%);transition:transform .28s ease;display:flex;flex-direction:column;overflow:auto}
+			.cart-drawer.open{transform:translateX(0)}
+			.cart-head{padding:16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+			.cart-items{padding:12px;flex:1;display:flex;flex-direction:column;gap:12px}
+			.cart-item{display:flex;gap:12px;align-items:center}
+			.ci-thumb{width:56px;height:56px;border-radius:8px;background:#f8fafc;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+			.ci-meta{flex:1}
+			.ci-actions{display:flex;gap:8px;align-items:center}
+			.checkout{padding:12px;border-top:1px solid #f1f5f9}
+			.checkout button{width:100%;padding:12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+
+			footer{padding:28px 0;color:var(--muted);text-align:center}
+
+			@media (max-width:900px){
+				.hero{grid-template-columns:1fr;}
+				.products{grid-template-columns:repeat(2,1fr)}
+			}
+			@media (max-width:560px){
+				.search{display:none}
+				.products{grid-template-columns:1fr}
+				.cart-drawer{width:100%;right:0;left:0;border-radius:0;height:70vh}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<div class="brand">
+					<div class="logo">SS</div>
+					<div>
+						<h1>Simple Shop</h1>
+						<div style="font-size:12px;color:var(--muted)">Static demo storefront</div>
+					</div>
+				</div>
+
+				<nav aria-label="Main navigation" style="display:flex;gap:12px;align-items:center">
+					<a class="icon-btn" href="#home">Home</a>
+					<a class="icon-btn" href="/auth">auth</a>
+					<a class="icon-btn" href="#about">About</a>
+					<a class="icon-btn" href="#contact">Contact</a>
+				</nav>
+
+				<div class="nav-actions">
+					<input class="search" type="search" placeholder="Search products" aria-label="Search products">
+					<button class="icon-btn" id="auth-btn" aria-haspopup="dialog" aria-expanded="false">Auth</button>
+					<button class="icon-btn" id="open-cart" aria-haspopup="dialog" aria-expanded="false">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3h2l1 7h13l3-5H6" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+						Cart <span class="cart-badge" id="cart-count" style="display:none">0</span>
+					</button>
+				</div>
+			</header>
+
+			<main>
+				<section id="home" class="hero">
+					<div class="hero-card">
+						<h2>Welcome — pick something you love</h2>
+						<p>Curated selection of sample items. Add to cart and see the drawer update instantly. This is a static demo — no payments.</p>
+						<div style="display:flex;gap:10px;margin-top:12px">
+							<button class="icon-btn" id="shop-all">Shop all</button>
+							<a class="icon-btn" href="#products">Browse</a>
+						</div>
+					</div>
+
+					<aside style="display:flex;flex-direction:column;gap:12px">
+						<div class="hero-card" style="display:flex;align-items:center;justify-content:space-between">
+							<div>
+								<div style="font-size:12px;color:var(--muted)">Free shipping</div>
+								<div style="font-weight:700">On orders over $50</div>
+							</div>
+							<div style="font-size:28px;color:var(--accent)">🚚</div>
+						</div>
+
+						<div class="hero-card" style="display:flex;align-items:center;justify-content:space-between">
+							<div>
+								<div style="font-size:12px;color:var(--muted)">Easy returns</div>
+								<div style="font-weight:700">30-day policy</div>
+							</div>
+							<div style="font-size:28px;color:#f59e0b">↩️</div>
+						</div>
+					</aside>
+				</section>
+
+				<section id="products">
+					<h3 style="margin:8px 0 12px">Products</h3>
+					<div class="products" id="product-grid">
+						<!-- JS will populate product cards -->
+					</div>
+				</section>
+
+				<section id="about" style="margin-top:28px;padding:18px;background:#fff;border-radius:12px;box-shadow:var(--shadow)">
+					<h3>About Simple Shop</h3>
+					<p style="color:var(--muted)">This is a small, static demo storefront used to demonstrate a simple e-commerce UI: product listing, cart drawer, and a lightweight auth demo. It's not connected to payments or a database.</p>
+				</section>
+
+				<section id="contact" style="margin-top:18px;padding:18px;background:#fff;border-radius:12px;box-shadow:var(--shadow)">
+					<h3>Contact</h3>
+					<p style="color:var(--muted)">Questions? Email <a href="mailto:hello@example.com">hello@example.com</a></p>
+				</section>
+			</main>
+
+			<footer>
+				Built for demo • No real checkout • Data saved to your browser
+			</footer>
+		</div>
+
+		<!-- cart drawer -->
+		<div class="cart-drawer" id="cart-drawer" role="dialog" aria-label="Shopping cart" aria-hidden="true">
+			<div class="cart-head">
+				<strong>Your cart</strong>
+				<button id="close-cart" class="icon-btn" aria-label="Close cart">✕</button>
+			</div>
+			<div class="cart-items" id="cart-items">
+				<!-- cart items populated by JS -->
+			</div>
+			<div class="checkout">
+				<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+					<div style="color:var(--muted)">Subtotal</div>
+					<div id="cart-subtotal" style="font-weight:700">$0.00</div>
+				</div>
+				<button id="checkout-btn">Proceed to checkout</button>
+			</div>
+		</div>
+
+		<script>
+			// Sample products
+			const PRODUCTS = [
+				{id: 'p1', title: 'Cozy Hoodie', price: 45.00, desc: 'Soft cotton blend, unisex', emoji: '🧥'},
+				{id: 'p2', title: 'Everyday Sneakers', price: 72.00, desc: 'Comfort-first design', emoji: '👟'},
+				{id: 'p3', title: 'Classic Watch', price: 120.00, desc: 'Minimal analog watch', emoji: '⌚'},
+				{id: 'p4', title: 'Noise-cancelling Earbuds', price: 89.00, desc: 'Rich sound, compact case', emoji: '🎧'},
+				{id: 'p5', title: 'Travel Mug', price: 18.50, desc: 'Double-wall insulated', emoji: '☕'},
+				{id: 'p6', title: 'Backpack', price: 64.00, desc: 'Water-resistant, 20L', emoji: '🎒'}
+			];
+
+			// cart stored as { productId: qty }
+			const CART_KEY = 'simple-shop:cart:v1';
+			let cart = loadCart();
+
+			function saveCart(){
+				try{ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }catch(e){console.warn('Failed to save cart',e)}
+			}
+			function loadCart(){
+				try{
+					const raw = localStorage.getItem(CART_KEY);
+					return raw ? JSON.parse(raw) : {};
+				}catch(e){return {}};
+			}
+
+			function formatPrice(n){ return '$' + n.toFixed(2); }
+
+			function renderProducts(){
+				const grid = document.getElementById('product-grid');
+				grid.innerHTML = '';
+				for(const p of PRODUCTS){
+					const el = document.createElement('article');
+					el.className = 'product';
+					el.innerHTML = `
+						<div class="thumb" aria-hidden="true">${p.emoji}</div>
+						<h4 class="p-title">${p.title}</h4>
+						<div class="p-desc">${p.desc}</div>
+						<div class="p-row">
+							<div class="price">${formatPrice(p.price)}</div>
+							<div>
+								<button class="icon-btn" data-add="${p.id}">Add</button>
+							</div>
+						</div>`;
+					grid.appendChild(el);
+				}
+			}
+
+			function updateCartCount(){
+				const count = Object.values(cart).reduce((s,q)=>s+q,0);
+				const badge = document.getElementById('cart-count');
+				if(count>0){ badge.style.display='inline-block'; badge.textContent = count; } else { badge.style.display='none'; }
+			}
+
+			function renderCart(){
+				const itemsEl = document.getElementById('cart-items');
+				itemsEl.innerHTML = '';
+				let subtotal = 0;
+				for(const [id, qty] of Object.entries(cart)){
+					const product = PRODUCTS.find(p=>p.id===id);
+					if(!product) continue;
+					subtotal += product.price * qty;
+					const node = document.createElement('div');
+					node.className = 'cart-item';
+					node.innerHTML = `
+						<div class="ci-thumb">${product.emoji}</div>
+						<div class="ci-meta">
+							<div style="font-weight:600">${product.title}</div>
+							<div style="color:var(--muted);font-size:13px">${formatPrice(product.price)} × ${qty}</div>
+						</div>
+						<div class="ci-actions">
+							<button class="icon-btn" data-inc="${product.id}">+</button>
+							<button class="icon-btn" data-dec="${product.id}">−</button>
+							<button class="icon-btn" data-rm="${product.id}">Remove</button>
+						</div>`;
+					itemsEl.appendChild(node);
+				}
+				document.getElementById('cart-subtotal').textContent = formatPrice(subtotal);
+				updateCartCount();
+			}
+
+			function addToCart(id, n=1){ cart[id] = (cart[id]||0) + n; saveCart(); renderCart(); }
+			function decFromCart(id){ if(!cart[id]) return; cart[id]--; if(cart[id]<=0) delete cart[id]; saveCart(); renderCart(); }
+			function removeFromCart(id){ if(cart[id]) delete cart[id]; saveCart(); renderCart(); }
+
+			// toggle cart UI
+			const drawer = document.getElementById('cart-drawer');
+			function openCart(){ drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); document.getElementById('open-cart').setAttribute('aria-expanded','true'); }
+			function closeCart(){ drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); document.getElementById('open-cart').setAttribute('aria-expanded','false'); }
+
+			// event delegation
+			document.addEventListener('click', (e)=>{
+				const add = e.target.closest('[data-add]');
+				if(add){ addToCart(add.getAttribute('data-add'), 1); openCart(); return; }
+				const inc = e.target.closest('[data-inc]');
+				if(inc){ addToCart(inc.getAttribute('data-inc'), 1); return; }
+				const dec = e.target.closest('[data-dec]');
+				if(dec){ decFromCart(dec.getAttribute('data-dec')); return; }
+				const rm = e.target.closest('[data-rm]');
+				if(rm){ removeFromCart(rm.getAttribute('data-rm')); return; }
+			});
+
+			document.getElementById('open-cart').addEventListener('click', ()=>{ openCart(); });
+			document.getElementById('close-cart').addEventListener('click', ()=>{ closeCart(); });
+			document.getElementById('checkout-btn').addEventListener('click', ()=>{
+				alert('This is a demo. Checkout is not implemented.');
+			});
+
+			// initial render
+			renderProducts();
+			renderCart();
+
+			// optional: shop all scroll
+			document.getElementById('shop-all').addEventListener('click', ()=>{
+				document.getElementById('products').scrollIntoView({behavior:'smooth'});
+			});
+		</script>
+	</body>
+</html>
+
